@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
 import { api, ApiError, type Risk } from '../lib/api'
 import { RISK } from '../lib/format'
 
@@ -68,12 +69,20 @@ export function OldDataTag() {
 }
 
 export function Loading({ label = 'Loading' }: { label?: string }) {
+  const [slow, setSlow] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => setSlow(true), 6000)
+    return () => clearTimeout(t)
+  }, [])
   return (
-    <div className="flex items-center justify-center gap-2 py-24 text-muted">
-      <span className="dot h-2 w-2 rounded-full bg-brand" />
-      <span className="dot h-2 w-2 rounded-full bg-brand [animation-delay:0.2s]" />
-      <span className="dot h-2 w-2 rounded-full bg-brand [animation-delay:0.4s]" />
-      <span className="ml-2 text-sm">{label}</span>
+    <div className="py-24 text-center text-muted">
+      <div className="flex items-center justify-center gap-2">
+        <span className="dot h-2 w-2 rounded-full bg-brand" />
+        <span className="dot h-2 w-2 rounded-full bg-brand [animation-delay:0.2s]" />
+        <span className="dot h-2 w-2 rounded-full bg-brand [animation-delay:0.4s]" />
+        <span className="ml-2 text-sm">{label}</span>
+      </div>
+      {slow && <p className="mx-auto mt-4 max-w-sm text-sm">Waking up the server. The first visit can take up to a minute, then everything is fast.</p>}
     </div>
   )
 }
@@ -84,11 +93,16 @@ export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => v
     <Card className="mx-auto my-12 max-w-xl border-urgent/30 bg-urgent-soft p-6 text-center">
       <div className="text-lg font-bold text-urgent">We could not load this</div>
       <p className="mt-2 text-sm text-ink/80">{msg}</p>
-      {onRetry && (
-        <button onClick={onRetry} className="mt-4 rounded-full bg-ink px-5 py-2 text-sm font-semibold text-white">
-          Try again
-        </button>
-      )}
+      <div className="mt-4 flex flex-wrap justify-center gap-2">
+        {onRetry && (
+          <button onClick={onRetry} className="rounded-full bg-ink px-5 py-2 text-sm font-semibold text-white">
+            Try again
+          </button>
+        )}
+        <Link to="/" className="rounded-full border border-line bg-white px-5 py-2 text-sm font-semibold hover:border-brand">
+          Back to home
+        </Link>
+      </div>
     </Card>
   )
 }

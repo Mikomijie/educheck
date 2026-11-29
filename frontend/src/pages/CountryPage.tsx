@@ -3,9 +3,9 @@ import { Link, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { FileText, Printer, SlidersHorizontal } from 'lucide-react'
-import { api, ApiError, type SeriesPoint } from '../lib/api'
+import { api, ApiError, type Country, type Risk, type Scenario, type SeriesPoint } from '../lib/api'
 import { Card, Chip, ErrorBox, Loading, Markdown, OldDataTag, RiskBadge } from '../components/ui'
-import { fmt, money } from '../lib/format'
+import { RISK, fmt, money } from '../lib/format'
 import { useView } from '../lib/view'
 
 type Key = keyof SeriesPoint
@@ -22,6 +22,72 @@ const TABS: { k: string; label: string; lines: { key: Key; name: string; color: 
   { k: 'completion', label: 'Teens finishing middle school', lines: [{ key: 'completion', name: 'Finishing middle school (%)', color: '#0f9d6b' }] },
   { k: 'gdp', label: 'Income per person', lines: [{ key: 'gdp', name: 'Income per person (US$)', color: '#7c5cff' }] },
 ]
+
+const ROUGH: Record<string, { lo: number; hi: number; label: string; range: string; call: (code: string, v: number) => Promise<Scenario> }> = {
+  'out-of-school rate': {
+    lo: 5,
+    hi: 50,
+    label: 'out-of-school rate',
+    range: 'anywhere from 5% to 50%',
+    call: (code, v) => api.scenario({ code, out_of_school: v }),
+  },
+  'middle-school completion': {
+    lo: 20,
+    hi: 90,
+    label: 'middle-school completion rate',
+    range: 'anywhere from 20% to 90%',
+    call: (code, v) => api.scenario({ code, completion: v }),
+  },
+  'income per person': {
+    lo: 0.5,
+    hi: 2,
+    label: 'income per person',
+    range: 'anywhere from half to double the typical level for its region',
+    call: (code, v) => api.scenario({ code, gdp_multiplier: v }),
+  },
+}
+
+function RoughEstimate({ c }: { c: Country }) {
+  const cfg = c.missing_inputs.length === 1 ? ROUGH[c.missing_inputs[0]] : undefined
+  const low = useQuery({ queryKey: ['rough', c.code, 'lo'], queryFn: () => cfg!.call(c.code, cfg!.lo), enabled: !!cfg })
+  const high = useQuery({ queryKey: ['rough', c.code, 'hi'], queryFn: () => cfg!.call(c.code, cfg!.hi), enabled: !!cfg })
+  if (!cfg || !low.data || !high.data) return null
+
+  const a = low.data.scenario
+  const b = high.data.scenario
+  const lo = Math.min(a.learning_years, b.learning_years)
+  const hi = Math.max(a.learning_years, b.learning_years)
+  const sameGroup = a.risk === b.risk
+  const measured = c.known_figures?.observed_learning_years
+
+  return (
+    <Card className="mt-6 p-6">
+      <div className="flex flex-wrap items-center gap-2">
+        <h2 className="text-lg font-bold">A rough estimate, not an official score</h2>
+        <Chip tone="unk">Uses an assumption</Chip>
+      </div>
+      <p className="mt-2 text-[15px] leading-relaxed text-ink/85">
+        The {cfg.label} for {c.country} has not been published, so we cannot score it. To see whether that matters, we tried it {cfg.range}.{' '}
+        {fmt(lo) === fmt(hi) ? (
+          <>
+            Learning would land at about <strong>{fmt(lo)}</strong> learning years
+          </>
+        ) : (
+          <>
+            Learning would land between <strong>{fmt(lo)}</strong> and <strong>{fmt(hi)}</strong> learning years
+          </>
+        )}
+        {sameGroup ? `, which is in the "${RISK[a.risk as Risk].label}" group either way.` : ', so the group it falls in depends on the missing number.'}
+      </p>
+      {measured && (
+        <p className="mt-2 text-sm text-muted">
+          For comparison, surveys measured {fmt(measured.value)} learning years in {measured.year}.
+        </p>
+      )}
+      <p className="mt-2 text-xs text-muted">This is a what-if with an assumed number. Treat it as a guide, not a finding.</p>
+    </Card>
+  )
+}
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
@@ -101,6 +167,8 @@ export default function CountryPage() {
           )}
         </Card>
       )}
+
+      {c.status === 'not_scorable' && <RoughEstimate c={c} />}
 
       {l && (
         <section className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

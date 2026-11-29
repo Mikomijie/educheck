@@ -107,7 +107,7 @@ export default function Dashboard() {
               See all
             </Link>
           </div>
-          <p className="mb-3 text-sm text-muted">The 10 countries with the greatest need right now.</p>
+          <p className="mb-3 text-sm text-muted">The 10 countries with the greatest need right now. Countries with data older than 2010 are left out here.</p>
           <ol className="divide-y divide-line">
             {o.top_priority.map((c) => (
               <li key={c.code}>

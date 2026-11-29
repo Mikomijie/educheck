@@ -36,7 +36,7 @@ TOOLS = [
             "top": {"type": "integer", "description": "How many to return, default 5"},
             "region": {"type": "string", "description": "One of: Sub-Saharan Africa, South Asia, East Asia & Pacific, Europe & Central Asia, Latin America & Caribbean, Middle East & North Africa, North America"},
             "learning": {"type": "number"}, "exclusion": {"type": "number"}, "retention": {"type": "number"}, "resources": {"type": "number"},
-            "include_stale": {"type": "boolean", "description": "False hides countries whose latest data is before 2010"}}}}},
+            "include_stale": {"type": "boolean", "description": "Default false hides countries whose latest data is before 2010. Set true to include them."}}}}},
     {"type": "function", "function": {
         "name": "run_scenario",
         "description": "What-if for one country: change completion (percent), out-of-school rate (percent), or income (multiplier) and see expected learning years.",
@@ -85,9 +85,10 @@ def call_tool(name: str, args: dict) -> dict:
                     "known_figures": c["known_figures"], "summary": f"{c['country']} cannot be assessed. {c['reason']}"}
         if name == "rank_countries":
             weights = {k: args.get(k) for k in ("learning", "exclusion", "retention", "resources")}
-            rows = e.priority(weights, args.get("region"), int(args.get("top") or 5), args.get("include_stale", True))
+            rows = e.priority(weights, args.get("region"), int(args.get("top") or 5), args.get("include_stale", False))
             items = [_country_compact(r) for r in rows]
-            return {"ranking": items, "summary": "; ".join(f"{r['rank']}. {r['country']} {r['priority_score']} ({r['year']})" for r in items)}
+            return {"ranking": items, "summary": "; ".join(f"{r['rank']}. {r['country']} {r['priority_score']} ({r['year']})" for r in items),
+                    "note": "" if args.get("include_stale", False) else "Countries whose latest data is from before 2010 are left out unless asked for."}
         if name == "run_scenario":
             code = e.resolve(args.get("country", ""))
             if not code:

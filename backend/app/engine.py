@@ -516,7 +516,7 @@ class Engine:
             "countries_scored": int(len(s)), "countries_in_data": len(self.codes),
             "by_risk": {"urgent": urgent, "support": int(by_risk.get("support", 0)), "on_track": int(by_risk.get("on_track", 0))},
             "by_region": reg, "stale_countries": stale, "unscorable_with_data": len(unscorable),
-            "model": MODEL_CARD, "insights": insights, "top_priority": self.priority(limit=10),
+            "model": MODEL_CARD, "insights": insights, "top_priority": self.priority(limit=10, include_stale=False),
             "cutoffs": {"urgent_below": self.cut_urgent, "support_below": self.cut_support},
         })
 

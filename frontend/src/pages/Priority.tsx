@@ -25,7 +25,7 @@ export default function Priority() {
   const [w, setW] = useState<Weights>(PRESETS[0].w)
   const [dw, setDw] = useState<Weights>(PRESETS[0].w)
   const [region, setRegion] = useState('')
-  const [hideOld, setHideOld] = useState(false)
+  const [hideOld, setHideOld] = useState(true)
   const [search, setSearch] = useState('')
   const [all, setAll] = useState(false)
 
