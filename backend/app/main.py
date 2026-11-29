@@ -13,6 +13,7 @@ load_dotenv()
 
 from .agent import AgentUnavailable, run_agent, write_brief  # noqa: E402
 from .engine import DEFAULT_WEIGHTS, LAST_YEAR, MODEL_CARD, clean, get_engine  # noqa: E402
+from .insights import build_insights  # noqa: E402
 from .regions import REGIONS  # noqa: E402
 
 app = FastAPI(title="EduCheck API", version="1.0.0")
@@ -87,6 +88,11 @@ def scenario(
         raise HTTPException(404, f"Unknown country code {code}")
     except ValueError as ex:
         raise HTTPException(400, str(ex))
+
+
+@app.get("/api/insights")
+def insights():
+    return build_insights(_engine())
 
 
 @app.get("/api/performance")

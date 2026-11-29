@@ -181,6 +181,39 @@ export interface Scenario {
   disclaimer: string
 }
 
+export interface InsightPoint {
+  code: string
+  country: string
+  year: number
+  x: number
+  y: number
+}
+
+export interface InsightFinding {
+  key: 'exclusion' | 'retention' | 'spending' | 'income'
+  label: string
+  unit: string
+  log_x: boolean
+  r: number
+  n: number
+  countries: number
+  line: { x0: number; y0: number; x1: number; y1: number }
+  points: InsightPoint[]
+}
+
+export interface InsightGap {
+  code: string
+  country: string
+  observed: number
+  expected: number
+  gap: number
+}
+
+export interface Insights {
+  findings: InsightFinding[]
+  income: { year: number; n: number; better: InsightGap[]; worse: InsightGap[] }
+  spending: { year: number; n: number; rows: { code: string; country: string; spend: number; learning: number }[] }
+}
 export interface PerfRow {
   code: string
   country: string
@@ -300,6 +333,7 @@ export const api = {
     gdp_multiplier?: number
     year?: number
   }) => request<Scenario>(`/api/scenario${qs(p)}`),
+  insights: () => request<Insights>('/api/insights'),
   performance: (n = 5) => request<Performance>(`/api/performance${qs({ n })}`),
   equity: (level: string, region?: string) => request<Equity>(`/api/equity${qs({ level, region })}`),
   sdg12: (n = 12) => request<Sdg12>(`/api/sdg12${qs({ n })}`),

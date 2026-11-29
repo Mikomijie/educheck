@@ -5,6 +5,7 @@ import { useView } from '../lib/view'
 
 const NAV = [
   { to: '/dashboard', label: 'Dashboard' },
+  { to: '/insights', label: 'Insights' },
   { to: '/map', label: 'World map' },
   { to: '/priority', label: 'Priorities' },
   { to: '/simulate', label: 'What-if' },
@@ -57,13 +58,13 @@ export default function Layout() {
       <header className="sticky top-0 z-30 border-b border-line bg-white/85 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3">
           <Logo />
-          <nav className="hidden items-center gap-1 lg:flex">
+          <nav className="hidden items-center gap-0.5 xl:flex">
             {NAV.map((n) => (
               <NavLink
                 key={n.to}
                 to={n.to}
                 className={({ isActive }) =>
-                  `rounded-full px-3 py-1.5 text-sm font-medium transition ${isActive ? 'bg-brand-soft text-brand-dark' : 'text-muted hover:text-ink'}`
+                  `rounded-full whitespace-nowrap px-3 py-1.5 text-sm font-medium transition ${isActive ? 'bg-brand-soft text-brand-dark' : 'text-muted hover:text-ink'}`
                 }
               >
                 {n.label}
@@ -80,7 +81,7 @@ export default function Layout() {
             </Link>
           </div>
         </div>
-        <nav className="flex gap-1 overflow-x-auto border-t border-line px-4 py-2 lg:hidden">
+        <nav className="flex gap-1 overflow-x-auto border-t border-line px-4 py-2 xl:hidden">
           {[...NAV, { to: '/ask', label: 'Ask the AI' }].map((n) => (
             <NavLink
               key={n.to}
