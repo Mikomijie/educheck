@@ -1,290 +1,324 @@
 # EduCheck Intelligence Agent
 
-EduCheck is an education decision-support project that moves beyond the question of whether learners have access to school and looks more closely at whether learners remain in education, achieve meaningful learning outcomes, and have access to the conditions that support learning.
+## Evidence You Can Question, Not Just View
 
-The **EduCheck Intelligence Agent** is the explanation and evidence layer of that project. It helps users understand the education data, country profiles, model results, scenarios, methodology, data sources, and limitations behind EduCheck in a clear and responsible way.
+The EduCheck Intelligence Agent is the conversational intelligence and evidence-explanation layer of the wider EduCheck project.
 
-The agent is designed to explain evidence rather than invent it. It does not replace the analytical model and does not silently generate new education statistics.
+While the EduCheck Evidence Story presents the project's analytical journey visually, the Intelligence Agent is designed to help users interact with and understand EduCheck evidence through questions and structured explanations.
 
----
-
-## Live Evidence Story
-
-The analysis behind EduCheck is available as an interactive evidence story:
-
-**Live deployment:**  
-https://educheck-evidence.vercel.app/
-
-The evidence story takes users through the project from the original education challenge to the final modelling approach.
-
-It explores:
-
-- Education access
-- Exclusion from education
-- Lower-secondary retention and completion
-- Learning-adjusted years of schooling
-- Education spending
-- Teacher-capacity pressure
-- Digital readiness
-- Economic context
-- Relationships between these indicators and learning outcomes
-- Predictive modelling
-- Model limitations and analytical guardrails
-
-The source code for the evidence story is included in this repository under:
-
-`storytelling-web/`
+The agent helps explain country education profiles, available indicators, analytical results, scenarios, methodology, model information, and data provenance while maintaining clear boundaries around what the evidence can and cannot establish.
 
 ---
 
-## Why EduCheck Was Built
+## How This Fits Into EduCheck
 
-Access to education is important, but access alone does not tell the whole story.
+EduCheck has different components with different responsibilities.
 
-A learner may enter school but still face challenges with progression, completion, learning quality, infrastructure, teacher capacity, or other constraints.
+### Evidence Story
 
-EduCheck therefore follows a broader evidence journey:
+The Evidence Story communicates the overall analytical journey:
 
 **Access → Exclusion → Retention → Learning → Resources → Prediction → Action**
 
-The goal is not to claim that one indicator causes another.
+It presents the data, findings, visualizations, modelling approach, and limitations in an interactive web experience.
 
-Instead, EduCheck helps identify patterns, compare education conditions, highlight areas that deserve further investigation, and communicate the evidence transparently.
+The Evidence Story is maintained under:
+
+`storytelling-web/`
+
+Live deployment:
+
+**https://educheck-evidence.vercel.app/**
+
+### EduCheck Intelligence Agent
+
+The Intelligence Agent is maintained under:
+
+`educheck-agent/`
+
+Its job is different.
+
+Instead of presenting the complete analysis as a webpage, the agent provides a structured way to retrieve and explain EduCheck evidence.
+
+In simple terms:
+
+**Evidence Story → tells the story of the analysis.**
+
+**Intelligence Agent → helps users ask questions about and understand the evidence.**
 
 ---
 
-## What the EduCheck Intelligence Agent Does
+## Why the Agent Exists
 
-The agent helps users understand information that already exists within the EduCheck evidence and analytical system.
+Education data can become difficult to interpret when information comes from multiple datasets, countries, years, indicators, models, and analytical outputs.
 
-The agent can:
+A useful evidence system therefore needs more than data retrieval.
 
-- Retrieve and explain country education profiles.
-- Explain available model results.
-- Explain scenario results supplied by the main application.
-- Explain similar-country results supplied by the application.
-- Report which education indicators are available or unavailable.
-- Explain where a statistic or indicator comes from.
-- Provide information about data provenance.
-- Explain the EduCheck methodology.
-- Explain the model and its limitations.
-- Describe analytical guardrails.
-- Maintain limited conversation context during an interaction.
-- Maintain selected application context such as the currently selected country, year, goal, or scenario.
-- Validate structured requests and responses.
-- Avoid presenting unavailable information as if it were known.
+It also needs to explain:
 
-The aim is to make EduCheck evidence easier to understand without changing the underlying evidence.
+- What information is available
+- What information is missing
+- Where the information came from
+- What a model result means
+- What a model result does not mean
+- How indicators should be interpreted
+- Whether a statement is supported by the available evidence
+
+The EduCheck Intelligence Agent was designed to provide that explanation layer.
+
+---
+
+## What the Agent Can Do
+
+The Intelligence Agent can support explanations around areas such as:
+
+- Country education profiles
+- Available education indicators
+- Country history information
+- Resource diagnostics
+- Model documentation
+- Scenario results supplied by the application
+- Similar-country results supplied by the application
+- Data provenance
+- Methodology
+- Analytical guardrails
+- Missing or unavailable information
+
+The agent also includes mechanisms for structured responses, bounded conversational memory, retrieval from its documented knowledge base, and validation of information passed through its tools.
 
 ---
 
 ## What the Agent Does Not Do
 
-The EduCheck Intelligence Agent is not the prediction engine.
+The Intelligence Agent is deliberately separated from the main analytical computation layer.
 
 The agent does **not independently**:
 
-- Train the EduCheck machine-learning model.
-- Calculate new model predictions.
-- Calculate new scenario outcomes.
-- Generate new similarity rankings.
-- Invent missing education statistics.
-- Treat correlations as proof of causation.
-- Claim that a policy will definitely produce a specific outcome.
-- Guarantee future education outcomes.
-- Treat screening indicators as proof of waste, inefficiency, or policy failure.
-- Replace local education-system knowledge or expert judgement.
+- Train the EduCheck machine-learning model
+- Generate the main model predictions
+- Calculate new scenario outcomes
+- Calculate new similarity rankings
+- Invent unavailable statistics
+- Guarantee future education outcomes
+- Convert statistical associations into causal claims
+- Determine whether a government or education system has failed
+- Recommend a policy as guaranteed to succeed
+- Replace local education expertise
 
-Predictions, scenario calculations, and similarity calculations remain responsibilities of the main EduCheck analytical application.
-
-The agent's role is to explain the evidence and results supplied to it.
+The agent explains results provided by the EduCheck system rather than silently recreating those analytical processes itself.
 
 ---
 
-## Data Used in the EduCheck Analysis
+## Evidence Guardrails
 
-EduCheck combines case-study education datasets with external enrichment indicators.
+Responsible interpretation is a core part of the agent.
 
-These data sources should be understood separately from the calculations, charts, model outputs, and other results created during the analysis.
+### Missing Data Stays Missing
 
-### Case-Study Education Data
+If an indicator is unavailable, the agent should communicate that the information is unavailable rather than invent a replacement value.
 
-The project works with supplied case-study datasets covering areas such as:
+### Association Is Not Causation
 
-1. Basic education access
-2. Gender and education participation
-3. Learning-adjusted years of schooling
-4. Out-of-school children, adolescents, and youth
+A relationship between two education indicators does not automatically prove that one caused the other.
 
-These datasets provide different views of the education challenge.
+### Predictions Are Estimates
 
-Because the datasets do not necessarily have identical country and year coverage, the analysis does not assume that every dataset can be combined into one complete country-year table.
+Predictive results should be explained as estimates under particular data and modelling conditions.
 
-Instead, datasets are matched according to the analytical question and the observations available.
+They are not guarantees.
+
+### Screening Is Not Proof of Failure
+
+A country appearing as an investigation priority does not automatically demonstrate waste, inefficiency, or policy failure.
+
+### Evidence Has Context
+
+Country-level quantitative indicators cannot capture every institutional, social, economic, and local factor affecting an education system.
+
+The agent should therefore support investigation rather than replace human judgement.
 
 ---
 
-## External Data Enrichment
+## Data Provenance
 
-The wider EduCheck analysis also uses external education and economic indicators from established international data sources.
+The wider EduCheck analysis combines supplied case-study education datasets with external enrichment data.
 
-Sources represented in the project include:
+### Case-Study Evidence
 
-### World Bank Data Sources
+The case-study datasets cover areas including:
 
-World Bank education-related sources used in the analysis include indicators distributed through sources such as:
+- Basic education access
+- Gender and education participation
+- Learning-adjusted years of schooling
+- Out-of-school children, adolescents, and youth
 
-- Education Statistics / EdStats
-- Human Capital Project
-- Data360-distributed indicators
+These datasets form part of the evidence base used by the broader EduCheck analysis.
 
-The education enrichment covers indicators such as:
+### External Enrichment
 
-- Out-of-school rate
-- Lower-secondary completion rate
-- Government expenditure on education as a percentage of GDP
-- Primary pupil-to-qualified-teacher ratio
+The wider analysis also uses external indicators from sources represented in the project, including:
+
+- World Bank Education Statistics / EdStats
+- World Bank Human Capital Project
+- World Bank Data360-distributed indicators
+- IMF World Economic Outlook
+
+These support analysis involving indicators such as:
+
+- Out-of-school rates
+- Lower-secondary completion
+- Government education expenditure
+- Qualified-teacher pressure
 - Primary-school Internet access for pedagogical purposes
-
-### IMF World Economic Outlook
-
-Economic context is represented using GDP-per-capita information from the IMF World Economic Outlook data used by the analysis.
-
-Economic indicators provide context for comparing education outcomes across different economic environments.
+- Economic capacity
 
 ---
 
-## Raw Data vs. Analytical Results
+## Source Data and Derived Results Are Different
 
-It is important to distinguish between source data and results produced during the EduCheck analysis.
+The agent is designed to preserve an important distinction between original observations and analytical results.
 
 ### Source Data
 
-Source data refers to observations originating from the supplied case-study datasets or external data providers.
+Source data refers to observations originating from the supplied datasets or external data providers.
 
-### Derived Analytical Results
+### Derived Results
 
-EduCheck also produces results from analysis performed on those observations.
+The wider EduCheck analysis can produce derived information such as:
 
-These can include:
-
-- Matched country-year samples
+- Matched samples
 - Correlations
 - Screening scores
 - Model predictions
 - Prediction errors
-- Residuals
 - Similarity results
 - Model evaluation metrics
-- Feature-importance results
-- Charts and visualizations
+- Feature importance
+- Scenario outputs
 
-These are **derived analytical outputs**, not raw observations supplied directly by the original data providers.
+These results are analytical outputs.
 
-This distinction is important when interpreting the evidence.
-
----
-
-## Correlation Is Not Causation
-
-EduCheck deliberately distinguishes statistical relationships from causal claims.
-
-For example, if two indicators move together, this can identify an important relationship worth investigating.
-
-It does **not**, by itself, prove that changing one indicator will directly cause the other indicator to change.
-
-The same principle applies to:
-
-- Education spending
-- Internet access
-- Teacher capacity
-- Exclusion
-- Completion
-- Economic capacity
-- Learning outcomes
-
-EduCheck uses these relationships as evidence for investigation and decision support rather than automatic proof of policy effectiveness.
+They should not be represented as if they were raw observations supplied directly by an external provider.
 
 ---
 
-## Predictive Model
+## External-Source Layer
 
-The wider EduCheck analytical work includes a predictive modelling layer used to estimate learning outcomes from measurable country conditions.
+The agent codebase contains a dedicated external-source layer under:
 
-The evidence story documents the model design, comparison process, holdout evaluation, results, and limitations.
+`src/external/`
 
-The agent can explain model information that is provided to it.
+This area contains the structures used to work with external information and provenance.
 
-The agent does not retrain or independently reproduce the predictive model during a conversation.
+The source includes components for World Bank-related information, IMF-related information, trusted-source handling, external types, and source validation.
 
-This separation helps keep the responsibilities clear:
+The existence of an external-source integration does not mean that every agent response automatically performs a live external-data lookup.
 
-- **Analytical model:** performs the underlying modelling and calculations.
-- **EduCheck application:** provides data, model outputs, country context, and scenario information.
-- **Intelligence agent:** retrieves and explains that information.
-- **Evidence story:** communicates the analytical journey and findings.
+External information should only be presented when it is actually available through the configured provider or supplied application context.
 
 ---
 
-## Test and Mock Data
+## Knowledge and Retrieval
 
-The agent codebase contains development and testing components such as:
+The agent includes a knowledge layer under:
+
+`src/knowledge/`
+
+This contains documentation used to help explain the EduCheck system, including:
+
+- Data definitions
+- Methodology
+- Model information
+- Data sources
+- Analytical guardrails
+
+The retrieval layer under:
+
+`src/rag/`
+
+supports finding relevant information from this knowledge material when an explanation is required.
+
+This helps keep answers grounded in documented EduCheck information rather than relying purely on generated text.
+
+---
+
+## Agent Tools
+
+The agent includes structured tools for working with different types of EduCheck information.
+
+These cover areas such as:
+
+- Country profiles
+- Country history
+- Resource diagnostics
+- Scenario information
+- Similar profiles
+- Model documentation
+- Provenance
+
+The tools provide a structured boundary between the conversational agent and the information supplied by the wider EduCheck system.
+
+---
+
+## Memory
+
+The agent contains bounded memory components under:
+
+`src/memory/`
+
+These support conversation context and relevant session state.
+
+The purpose of memory is to preserve useful context during an interaction without turning conversation history into a replacement for the underlying evidence.
+
+Application context may include information such as a selected country, year, goal, or scenario when that information is provided to the agent.
+
+---
+
+## Mock and Test Data
+
+The repository includes files such as:
 
 `src/fixtures/mock-countries.ts`
 
 `src/fixtures/mock-scenarios.ts`
 
+and:
+
 `src/tools/mock-provider.ts`
 
-These mock or fixture components exist to support software development and automated testing.
+These are development and testing components.
 
-They should **not** be interpreted as external real-world observations.
+Mock information is **not the same thing as real external education data**.
 
-Their presence allows agent behaviour to be tested without presenting test values as real education evidence.
+Mock providers and fixtures make it possible to test agent behaviour in a predictable environment without presenting test values as external observations.
 
-Real external data provenance and test fixtures are intentionally treated as separate concepts.
+This separation is intentional.
 
 ---
 
-## Safety and Evidence Guardrails
+## Testing
 
-EduCheck is designed to communicate uncertainty rather than hide it.
+The agent contains automated tests covering important parts of the implementation.
 
-The agent follows several important principles:
+The test directory includes areas covering:
 
-### Do not invent unavailable data
+- External-source behaviour
+- Guardrails
+- Memory
+- Knowledge retrieval
+- Schema validation
+- Agent tools
 
-If an indicator is unavailable, the agent should report that it is unavailable instead of generating a value.
+These tests help verify expected software behaviour.
 
-### Do not turn association into causation
-
-Statistical relationships should not automatically be described as causal relationships.
-
-### Do not overstate predictions
-
-A model estimate is not a guarantee of a future outcome.
-
-### Preserve provenance
-
-Users should be able to understand where information originates when source information is available.
-
-### Keep analysis separate from policy claims
-
-Analytical results can help identify areas for investigation, but they do not automatically prove that a particular intervention or policy will succeed.
-
-### Recognize local context
-
-Country-level quantitative evidence does not replace detailed knowledge of local education systems, communities, institutions, and implementation conditions.
+They do not establish the real-world accuracy of the underlying education datasets or predictive model.
 
 ---
 
 ## Project Structure
 
-The agent is organised into separate components so that retrieval, memory, external-source handling, tools, safety rules, and knowledge can be maintained independently.
-
-The main structure is:
-
     educheck-agent/
+    │
     ├── docs/
     │   ├── INTEGRATION.md
     │   ├── MEMORY.md
@@ -293,8 +327,23 @@ The main structure is:
     │
     ├── src/
     │   ├── external/
+    │   │   ├── external-types.ts
+    │   │   ├── imf.ts
+    │   │   ├── source-validator.ts
+    │   │   ├── trusted-web.ts
+    │   │   └── world-bank.ts
+    │   │
     │   ├── fixtures/
+    │   │   ├── mock-countries.ts
+    │   │   └── mock-scenarios.ts
+    │   │
     │   ├── knowledge/
+    │   │   ├── data-dictionary.md
+    │   │   ├── guardrails.md
+    │   │   ├── methodology.md
+    │   │   ├── model-card.md
+    │   │   └── sources.md
+    │   │
     │   ├── memory/
     │   ├── rag/
     │   ├── tools/
@@ -305,141 +354,80 @@ The main structure is:
     │   └── index.ts
     │
     ├── tests/
+    │   ├── external.test.ts
+    │   ├── guardrails.test.ts
+    │   ├── memory.test.ts
+    │   ├── rag.test.ts
+    │   ├── schemas.test.ts
+    │   └── tools.test.ts
+    │
     ├── .env.example
     ├── .gitignore
     ├── package.json
     ├── package-lock.json
+    ├── README.md
     └── tsconfig.json
 
-### `external/`
+---
 
-Contains interfaces and utilities related to external information sources and source validation.
+## Technical Documentation
 
-### `fixtures/`
+More detailed information is available in:
 
-Contains mock information used for development and testing.
-
-### `knowledge/`
-
-Contains documented knowledge about methodology, sources, the model, data definitions, and analytical guardrails.
-
-### `memory/`
-
-Manages bounded conversation and session context.
-
-### `rag/`
-
-Supports retrieval of relevant information from the agent's knowledge material.
-
-### `tools/`
-
-Contains the tools and interfaces used by the agent to retrieve and explain structured EduCheck information.
-
-### `tests/`
-
-Contains automated tests for important agent behaviour.
+- `docs/INTEGRATION.md` — integration documentation
+- `docs/MEMORY.md` — memory behaviour
+- `docs/SAFETY.md` — safety and evidence boundaries
+- `docs/TOOLING.md` — agent tools
+- `src/knowledge/data-dictionary.md` — data definitions
+- `src/knowledge/methodology.md` — analytical methodology
+- `src/knowledge/model-card.md` — model information
+- `src/knowledge/sources.md` — source documentation
+- `src/knowledge/guardrails.md` — interpretation guardrails
 
 ---
 
-## Agent Documentation
+## Local Development
 
-Additional implementation and methodology documentation is available in:
-
-- `docs/INTEGRATION.md`
-- `docs/MEMORY.md`
-- `docs/SAFETY.md`
-- `docs/TOOLING.md`
-- `src/knowledge/data-dictionary.md`
-- `src/knowledge/guardrails.md`
-- `src/knowledge/methodology.md`
-- `src/knowledge/model-card.md`
-- `src/knowledge/sources.md`
-
-These documents provide more technical detail for contributors and reviewers who want to understand how the agent works internally.
-
----
-
-## Running the Agent Locally
-
-The following information is intended for developers working with the agent code.
-
-Install project dependencies:
+Install dependencies:
 
     npm install
 
-Run the available test suite using the project's configured test command:
+Run the project's configured tests:
 
     npm test
 
-Environment configuration should follow:
+Environment configuration should follow the example provided in:
 
 `.env.example`
 
-Actual environment files, credentials, tokens, and secrets should not be committed to the repository.
+Real credentials, tokens, API keys, and local `.env` files should not be committed to the repository.
 
-The repository's ignore rules exclude local environment and generated dependency/build files.
-
----
-
-## Repository Hygiene
-
-Generated or local development directories should remain outside version control.
-
-Examples include:
-
-- `node_modules/`
-- `dist/`
-- `coverage/`
-- `.next/`
-- `.vercel/`
-- Local `.env` files
-
-The example environment configuration file, `.env.example`, can remain in version control because it documents expected configuration without containing real secrets.
+Generated development files such as `node_modules/`, `dist/`, and `coverage/` are also excluded from version control.
 
 ---
 
-## Current Integration Status
+## Current Scope
 
-The EduCheck Intelligence Agent provides an explanation-oriented layer for working with EduCheck evidence, structured results, methodology, provenance, memory, and analytical guardrails.
+The EduCheck Intelligence Agent is currently an explanation and retrieval layer for the wider EduCheck system.
 
-The agent remains deliberately separated from the core model-computation layer.
+It provides the architecture for:
 
-This means the agent can explain predictions, scenarios, similarities, country information, and methodology when those results are supplied to it, without silently becoming a second prediction engine.
+**Evidence → Retrieval → Explanation → Responsible Interpretation**
 
-The broader production integration between the agent and the complete EduCheck application should therefore be treated separately from the agent implementation itself.
+The agent should not be described as the component that creates EduCheck's core predictive analysis.
+
+Instead, the agent sits between structured EduCheck evidence and the user, making that evidence easier to question, understand, trace, and interpret.
 
 ---
 
-## Evidence Story Source
+## Related EduCheck Evidence Story
 
-The interactive evidence storytelling application is maintained separately in:
-
-`storytelling-web/`
-
-The deployed version is available here:
+To explore the analytical journey visually, visit:
 
 **https://educheck-evidence.vercel.app/**
 
-The evidence story provides a non-technical walkthrough of the problem, data, analysis, modelling approach, findings, limitations, and path toward the broader EduCheck decision-support experience.
+The Evidence Story explains how EduCheck moved from questions about education access toward exclusion, retention, learning, resources, modelling, and decision support.
 
----
+The two components work toward the same goal from different directions:
 
-## Responsible Interpretation
-
-EduCheck is intended to support investigation and evidence-informed discussion.
-
-The results should be interpreted as analytical evidence rather than automatic policy prescriptions.
-
-Country-level indicators can help identify patterns and areas that deserve deeper investigation, but decisions about education systems also require local evidence, institutional knowledge, implementation context, and human judgement.
-
-The goal of the EduCheck Intelligence Agent is therefore simple:
-
-> Help people understand what the evidence says, where it came from, what it can support, and where its limits begin.
-
----
-
-## Live Demo
-
-Explore the EduCheck evidence story:
-
-**https://educheck-evidence.vercel.app/**
+> **The Evidence Story shows the journey. The Intelligence Agent helps explain the evidence behind it.**
