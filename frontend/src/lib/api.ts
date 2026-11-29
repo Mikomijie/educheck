@@ -15,7 +15,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     res = await fetch(`${BASE}${path}`, init)
   } catch {
-    throw new ApiError(0, 'Cannot reach the EduPulse server. Check that the API is running.')
+    throw new ApiError(0, 'Cannot reach the EduCheck server. Check that the API is running.')
   }
   if (!res.ok) {
     let msg = res.statusText

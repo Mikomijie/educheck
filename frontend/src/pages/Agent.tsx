@@ -70,7 +70,7 @@ export default function Agent() {
     } catch (e) {
       const content =
         e instanceof ApiError && e.status === 503
-          ? 'The AI assistant is switched off on this server. Everything else in EduPulse still works.'
+          ? 'The AI assistant is switched off on this server. Everything else in EduCheck still works.'
           : e instanceof ApiError && e.status === 0
             ? e.message
             : 'The AI service could not answer right now. Please try again in a moment.'

@@ -1,4 +1,4 @@
-"""EduPulse AI API. Run:  uvicorn app.main:app --reload --port 8000"""
+"""EduCheck API. Run:  uvicorn app.main:app --reload --port 8000"""
 from __future__ import annotations
 
 import os
@@ -15,7 +15,7 @@ from .agent import AgentUnavailable, run_agent, write_brief  # noqa: E402
 from .engine import DEFAULT_WEIGHTS, LAST_YEAR, MODEL_CARD, clean, get_engine  # noqa: E402
 from .regions import REGIONS  # noqa: E402
 
-app = FastAPI(title="EduPulse AI API", version="1.0.0")
+app = FastAPI(title="EduCheck API", version="1.0.0")
 origins = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "*").split(",") if o.strip()]
 app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["*"], allow_headers=["*"])
 

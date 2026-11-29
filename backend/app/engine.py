@@ -1,4 +1,4 @@
-"""EduPulse AI analytics engine.
+"""EduCheck analytics engine.
 
 Loads the country profiles table and the exported Random Forest, and answers every
 question the dashboard and the agent ask: risk, priority, scenarios, equity, performance.

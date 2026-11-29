@@ -21,7 +21,7 @@ function Logo() {
           <path d="M3 12h4l3-8 4 16 3-8h4" />
         </svg>
       </span>
-      <span className="text-lg font-extrabold tracking-tight text-ink">EduPulse AI</span>
+      <span className="text-lg font-extrabold tracking-tight text-ink">EduCheck</span>
     </Link>
   )
 }
@@ -99,7 +99,7 @@ export default function Layout() {
       </main>
       <footer className="border-t border-line bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-sm text-muted">
-          <span>EduPulse AI. Built by team WINNERS FC for the 10Alytics Global Hackathon 2026, Education track.</span>
+          <span>EduCheck. Built by team WINNERS FC for the 10Alytics Global Hackathon 2026, Education track.</span>
           <span>Data: World Bank, UNESCO Institute for Statistics, IMF. Every number shows its year.</span>
         </div>
       </footer>

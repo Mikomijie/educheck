@@ -89,7 +89,7 @@ export default function Landing() {
               </Link>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
-              EduPulse AI turns education data into clear answers for planners, donors and ministries. See who is falling behind, why, and
+              EduCheck turns education data into clear answers for planners, donors and ministries. See who is falling behind, why, and
               what could help most. No data science needed.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">

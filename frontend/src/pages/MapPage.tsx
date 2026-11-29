@@ -1,12 +1,24 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { ArrowRight, SlidersHorizontal } from 'lucide-react'
+import { ArrowRight, ListOrdered, MousePointerClick, SlidersHorizontal } from 'lucide-react'
 import { api } from '../lib/api'
+import world from '../data/world.json'
 import WorldMap, { type Metric } from '../components/WorldMap'
-import { Card, ErrorBox, Loading, OldDataTag, PageHeader, RiskBadge } from '../components/ui'
+import { Card, CountryPicker, ErrorBox, Loading, OldDataTag, PageHeader, RiskBadge } from '../components/ui'
 import { NODATA_DARK, RISK, UNSCORED, fmt, learningColor } from '../lib/format'
 import { useView } from '../lib/view'
+
+const TRY_THESE = [
+  { code: 'NER', label: 'Niger' },
+  { code: 'TCD', label: 'Chad' },
+  { code: 'SSD', label: 'South Sudan' },
+  { code: 'ETH', label: 'Ethiopia' },
+]
+
+const NAMES = new Map<string, string>(
+  (world as unknown as { features: { properties: { code: string; name: string } }[] }).features.map((f) => [f.properties.code, f.properties.name]),
+)
 
 export default function MapPage() {
   const { detailed } = useView()
@@ -51,6 +63,11 @@ export default function MapPage() {
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <div className="relative h-[560px] overflow-hidden rounded-3xl border border-night2 bg-night shadow-xl lg:h-[640px]">
           <WorldMap rows={rows} unscorable={unscorable} metric={metric} selected={sel} onSelect={setSel} spin className="h-full w-full" />
+          {!sel && (
+            <div className="pointer-events-none absolute left-4 top-4 flex items-center gap-2 rounded-full bg-night2/90 px-3.5 py-2 text-xs font-medium text-white/90">
+              <MousePointerClick size={14} /> Drag to spin. Click any country.
+            </div>
+          )}
           <div className="pointer-events-none absolute bottom-4 left-4 rounded-xl bg-night2/90 px-3 py-2 text-xs text-white/85">
             {metric === 'risk' ? (
               <div className="flex flex-wrap gap-3">
@@ -80,6 +97,26 @@ export default function MapPage() {
         </div>
 
         <div className="space-y-4">
+          <Card className="p-5">
+            <div className="text-sm font-semibold text-ink">Find a country</div>
+            <CountryPicker value={sel ?? ''} onChange={(c) => setSel(c || null)} placeholder="Choose from the list" className="mt-2 w-full" />
+            <div className="mt-3 text-xs font-semibold text-muted">Or try one of these</div>
+            <div className="mt-1.5 flex flex-wrap gap-2">
+              {TRY_THESE.map((t) => (
+                <button
+                  key={t.code}
+                  onClick={() => setSel(t.code)}
+                  className={`rounded-full border px-3 py-1.5 text-sm font-medium transition ${sel === t.code ? 'border-brand bg-brand-soft text-brand-dark' : 'border-line bg-white hover:border-brand'}`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+            <Link to="/priority" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
+              <ListOrdered size={15} /> Prefer a list? See the ranking
+            </Link>
+          </Card>
+
           <Card className="p-5">
             <label className="text-sm font-semibold text-ink" htmlFor="yr">
               Which year?
@@ -134,12 +171,27 @@ export default function MapPage() {
               <div className="fade-up">
                 <h2 className="text-2xl font-extrabold tracking-tight">{un.country}</h2>
                 <p className="mt-2 rounded-xl bg-unk-soft p-3 text-sm text-ink/80">
-                  We cannot assess this country yet because one of the numbers the model needs has not been published. We show what is known instead
-                  of guessing.
+                  We cannot give a learning estimate for this country yet. The model needs a published out-of-school rate and a middle-school
+                  completion rate, and at least one is missing. We show what is known instead of guessing.
                 </p>
-                <Link to={`/country/${un.code}`} className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white">
-                  See what we know <ArrowRight size={14} />
-                </Link>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Link to={`/country/${un.code}`} className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white">
+                    See what we know <ArrowRight size={14} />
+                  </Link>
+                  <Link to={`/simulate?code=${un.code}`} className="inline-flex items-center gap-1.5 rounded-full border border-line px-4 py-2 text-sm font-semibold text-ink hover:border-brand">
+                    <SlidersHorizontal size={14} /> Rough what-if
+                  </Link>
+                </div>
+              </div>
+            ) : sel ? (
+              <div className="fade-up">
+                <h2 className="text-2xl font-extrabold tracking-tight">{NAMES.get(sel) ?? sel}</h2>
+                <p className="mt-2 rounded-xl bg-soft p-3 text-sm text-ink/80">
+                  We have no education figures for this place{year ? ` in ${year}` : ''}, so it is left grey. We would rather say so than guess.
+                </p>
+                <button onClick={() => setSel(null)} className="mt-4 rounded-full border border-line px-4 py-2 text-sm font-semibold hover:border-brand">
+                  Pick another country
+                </button>
               </div>
             ) : (
               <div className="text-sm leading-relaxed text-muted">

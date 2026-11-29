@@ -1,4 +1,4 @@
-"""EduPulse AI agent: an OpenRouter chat model that can only answer through the app's own tools."""
+"""EduCheck agent: an OpenRouter chat model that can only answer through the app's own tools."""
 from __future__ import annotations
 
 import json
@@ -12,7 +12,7 @@ class AgentUnavailable(Exception):
     """Raised when the agent cannot run (for example no API key). The rest of the app keeps working."""
 
 
-SYSTEM_PROMPT = """You are EduPulse AI, an assistant for education planners and non-technical decision makers.
+SYSTEM_PROMPT = """You are EduCheck, an assistant for education planners and non-technical decision makers.
 You answer questions about learning, children out of school, teens finishing middle school, and where help is needed most.
 
 Rules you must follow:
@@ -130,7 +130,7 @@ def _client():
         raise AgentUnavailable("The assistant is switched off: add OPENROUTER_API_KEY on the server to enable it.")
     from openai import OpenAI
     return OpenAI(base_url="https://openrouter.ai/api/v1", api_key=key,
-                  default_headers={"X-Title": "EduPulse AI"})
+                  default_headers={"X-Title": "EduCheck"})
 
 
 def run_agent(message: str, history: Optional[list[dict]] = None, max_rounds: int = 6) -> dict:
