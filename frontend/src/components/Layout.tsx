@@ -75,7 +75,7 @@ export default function Layout() {
             <ViewToggle />
             <Link
               to="/ask"
-              className="hidden items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-dark sm:inline-flex"
+              className="hidden items-center gap-1.5 whitespace-nowrap rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-dark sm:inline-flex"
             >
               <Sparkles size={15} /> Ask the AI
             </Link>

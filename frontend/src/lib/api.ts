@@ -265,9 +265,13 @@ export interface Sdg12 {
     pupils_per_teacher: number | null
     actions: string[]
     materials_hint: string
+    pressures: string[]
+    pressures_checked: number
+    sustainability_rule: string
     priority_score: number
   }[]
   internet_known_among_listed: number
+  cutoffs: Record<string, number>
   internet_coverage_countries: number
   note: string
 }

@@ -16,6 +16,7 @@ from .engine import DEFAULT_WEIGHTS, LAST_YEAR, MODEL_CARD, clean, get_engine  #
 from .insights import build_insights  # noqa: E402
 from .limits import check as rate_check  # noqa: E402
 from .regions import REGIONS  # noqa: E402
+from .sdg12 import build_sdg12  # noqa: E402
 
 app = FastAPI(title="EduCheck API", version="1.0.0")
 origins = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "*").split(",") if o.strip()]
@@ -108,7 +109,7 @@ def equity(region: Optional[str] = None, level: str = Query("secondary", pattern
 
 @app.get("/api/sdg12")
 def sdg12(n: int = Query(12, ge=1, le=40)):
-    return _engine().sdg12(n)
+    return build_sdg12(_engine(), n)
 
 
 @app.get("/api/method")
