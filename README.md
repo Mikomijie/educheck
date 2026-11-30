@@ -1,4 +1,4 @@
-﻿# EduCheck
+# EduCheck
 
 **A plain-language tool that shows how much children in a country really learn, and where help is needed first.**
 
@@ -19,7 +19,7 @@ Years in school and years of real learning are not the same thing. Ministries an
 ## What it does
 
 - **Dashboard:** 166 countries scored, 53 needing urgent help, with the main patterns
-- **Insights:** four findings computed live from the data, with charts
+- **Insights:** four findings computed live from the data, with charts (https://educheck-virid.vercel.app/insights)
 - **World map:** a 3D globe; click any country
 - **Country pages:** latest numbers, trend, and a plain-words summary. For countries we cannot score, a rough estimate range is shown and labelled
 - **What-if simulator:** change out-of-school rate, middle-school completion or income and see the expected effect
@@ -85,3 +85,31 @@ Tests: `cd backend` then `python -m pytest`
 - `frontend/` the website
 - `data/` the datasets we were given
 - `notebook/` the analysis and model work
+
+## The evidence behind it
+
+Our analysis (in `notebook/`) lined up the datasets and found four patterns. These charts come from that work. They show what goes together, not what causes what.
+
+Where more children are out of school, learning is lower (a very strong link):
+
+![Out-of-school rate against learning](storytelling-web/public/images/analysis/exclusion-rate-vs-learning.png)
+
+Where more teens finish middle school, learning is higher:
+
+![Middle-school completion against learning](storytelling-web/public/images/analysis/retention-vs-learning.png)
+
+Richer countries learn more, but income is not destiny:
+
+![Income against learning](storytelling-web/public/images/analysis/economic-capacity-vs-learning.png)
+
+Where several pressures overlap in the same country:
+
+![Countries facing combined education pressure](storytelling-web/public/images/analysis/combined-resource-pressure-2020.png)
+
+## How the model was tested
+
+We compared models on 25 countries the model never saw during training. Random Forest did best:
+
+![Model comparison on 25 unseen countries](storytelling-web/public/images/analysis/model-comparison.png)
+
+![Random Forest predicted against measured learning](storytelling-web/public/images/analysis/actual-vs-predicted.png)
