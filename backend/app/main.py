@@ -5,7 +5,7 @@ import os
 from typing import Optional
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -14,6 +14,7 @@ load_dotenv()
 from .agent import AgentUnavailable, run_agent, write_brief  # noqa: E402
 from .engine import DEFAULT_WEIGHTS, LAST_YEAR, MODEL_CARD, clean, get_engine  # noqa: E402
 from .insights import build_insights  # noqa: E402
+from .limits import check as rate_check  # noqa: E402
 from .regions import REGIONS  # noqa: E402
 
 app = FastAPI(title="EduCheck API", version="1.0.0")
@@ -135,7 +136,8 @@ class AgentRequest(BaseModel):
 
 
 @app.post("/api/agent")
-def agent(req: AgentRequest):
+def agent(req: AgentRequest, request: Request):
+    rate_check(request)
     try:
         return run_agent(req.message, req.history)
     except AgentUnavailable as ex:
@@ -145,7 +147,8 @@ def agent(req: AgentRequest):
 
 
 @app.get("/api/brief/{code}")
-def brief(code: str):
+def brief(code: str, request: Request):
+    rate_check(request)
     e = _engine()
     code = (e.resolve(code) or "").upper()
     if not code:
