@@ -64,7 +64,10 @@ TOOLS = [
 def _country_compact(row: dict) -> dict:
     keys = ["country", "code", "region", "year", "stale", "predicted_learning_years", "observed_learning_years", "risk_label",
             "out_of_school_rate", "completion_rate", "gdp_per_capita_ppp", "pupils_per_teacher", "internet_pct", "actions", "priority_score", "rank"]
-    return {k: row[k] for k in keys if k in row}
+    out = {k: row[k] for k in keys if k in row}
+    if "completion_rate" in out:
+        out["teens_finishing_middle_school_pct"] = out.pop("completion_rate")
+    return out
 
 
 def call_tool(name: str, args: dict) -> dict:
@@ -181,6 +184,7 @@ def write_brief(code: str) -> dict:
         "Write a one-page brief for a Minister of Education using ONLY the data below. Plain words, no jargon. "
         "Use these headings: Situation, What the data shows, What could help, What we do not know. "
         "Name the year of every figure. If the data is old or missing, say so. "
+        "Teens finishing middle school means lower-secondary completion, not primary. Do not claim that no newer data exists or that no trend is available; say only which year the figures come from. "
         f"End with: {MODEL_CARD['disclaimer']}\n\nDATA:\n{json.dumps(data, default=str)}"
     )
     resp = client.chat.completions.create(model=model, messages=[
