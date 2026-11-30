@@ -21,6 +21,9 @@ const TABS: { k: string; label: string; lines: { key: Key; name: string; color: 
   { k: 'oos', label: 'Children out of school', lines: [{ key: 'out_of_school', name: 'Out of school (%)', color: '#e5483a' }] },
   { k: 'completion', label: 'Teens finishing middle school', lines: [{ key: 'completion', name: 'Finishing middle school (%)', color: '#0f9d6b' }] },
   { k: 'gdp', label: 'Income per person', lines: [{ key: 'gdp', name: 'Income per person (US$)', color: '#7c5cff' }] },
+  { k: 'spend', label: 'Education spending', lines: [{ key: 'spend_pct_gdp', name: 'Government spending on education (% of income)', color: '#e8a317' }] },
+  { k: 'teachers', label: 'Pupils per teacher', lines: [{ key: 'pupils_per_teacher', name: 'Pupils per qualified teacher', color: '#2b7de9' }] },
+  { k: 'internet', label: 'School internet', lines: [{ key: 'internet_pct', name: 'Schools with internet (%)', color: '#0b1b33' }] },
 ]
 
 const ROUGH: Record<string, { lo: number; hi: number; label: string; range: string; call: (code: string, v: number) => Promise<Scenario> }> = {
@@ -120,7 +123,8 @@ export default function CountryPage() {
   if (q.error || !q.data) return <ErrorBox error={q.error} onRetry={() => q.refetch()} />
   const c = q.data
   const l = c.latest
-  const tabDef = TABS.find((t) => t.k === tab) ?? TABS[0]
+  const tabs = TABS.filter((t) => ['learning', 'oos', 'completion', 'gdp'].includes(t.k) || c.series.filter((p) => t.lines.some((ln) => p[ln.key] !== null)).length >= 2)
+  const tabDef = tabs.find((t) => t.k === tab) ?? TABS[0]
   const data = c.series.filter((p) => tabDef.lines.some((ln) => p[ln.key] !== null))
 
   return (
@@ -204,7 +208,7 @@ export default function CountryPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-xl font-bold">How it has changed</h2>
           <div className="flex flex-wrap gap-1.5">
-            {TABS.map((t) => (
+            {tabs.map((t) => (
               <button
                 key={t.k}
                 onClick={() => setTab(t.k)}

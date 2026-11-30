@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, BarChart3, Globe2, ListOrdered, Scale, Sparkles, SlidersHorizontal, Target } from 'lucide-react'
 import { api } from '../lib/api'
-import { CountUp, CountryPicker, Reveal } from '../components/ui'
+import { CountUp, CountrySearch, Reveal } from '../components/ui'
 import WorldMap from '../components/WorldMap'
 import { RISK } from '../lib/format'
 
@@ -101,8 +101,8 @@ export default function Landing() {
               </Link>
             </div>
             <div className="mt-6 flex flex-wrap items-center gap-3 text-sm text-muted">
-              <span>Or look up a country:</span>
-              <CountryPicker value="" onChange={(c) => c && nav(`/country/${c}`)} placeholder="Choose a country" className="w-60" />
+              <span>Or search for a country:</span>
+              <CountrySearch onPick={(c) => nav(`/country/${c}`)} className="w-72" />
             </div>
           </div>
 

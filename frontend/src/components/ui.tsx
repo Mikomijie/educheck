@@ -237,3 +237,82 @@ export function Markdown({ text }: { text: string }) {
     </div>
   )
 }
+
+export function CountrySearch({
+  onPick,
+  placeholder = 'Type a country, like Nig',
+  className = '',
+}: {
+  onPick: (code: string) => void
+  placeholder?: string
+  className?: string
+}) {
+  const q = useQuery({ queryKey: ['countries'], queryFn: api.countries, staleTime: Infinity })
+  const [text, setText] = useState('')
+  const [open, setOpen] = useState(false)
+  const [hi, setHi] = useState(0)
+  const t = text.trim().toLowerCase()
+  const list = (q.data ?? [])
+    .filter((c) => t && c.country.toLowerCase().includes(t))
+    .sort((a, b) => Number(b.country.toLowerCase().startsWith(t)) - Number(a.country.toLowerCase().startsWith(t)) || a.country.localeCompare(b.country))
+    .slice(0, 8)
+  function pick(code: string) {
+    setOpen(false)
+    setText('')
+    onPick(code)
+  }
+  return (
+    <div className={`relative ${className}`}>
+      <input
+        type="text"
+        value={text}
+        placeholder={placeholder}
+        aria-label="Search for a country"
+        autoComplete="off"
+        onChange={(e) => {
+          setText(e.target.value)
+          setOpen(true)
+          setHi(0)
+        }}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setTimeout(() => setOpen(false), 120)}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowDown') {
+            e.preventDefault()
+            setHi((h) => Math.min(h + 1, list.length - 1))
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault()
+            setHi((h) => Math.max(h - 1, 0))
+          } else if (e.key === 'Enter' && list[hi]) {
+            e.preventDefault()
+            pick(list[hi].code)
+          } else if (e.key === 'Escape') {
+            setOpen(false)
+          }
+        }}
+        className="w-full rounded-xl border border-line bg-white px-4 py-2.5 text-sm outline-none focus:border-brand"
+      />
+      {open && t && (
+        <ul className="absolute left-0 right-0 z-20 mt-1 max-h-72 overflow-auto rounded-xl border border-line bg-white py-1 shadow-lg">
+          {list.length === 0 && <li className="px-4 py-2 text-sm text-muted">No country matches</li>}
+          {list.map((c, i) => (
+            <li key={c.code}>
+              <button
+                type="button"
+                onMouseDown={(e) => {
+                  e.preventDefault()
+                  pick(c.code)
+                }}
+                onMouseEnter={() => setHi(i)}
+                className={`flex w-full items-center justify-between gap-3 px-4 py-2 text-left text-sm ${i === hi ? 'bg-brand-soft' : ''}`}
+              >
+                <span className="font-medium text-ink">{c.country}</span>
+                {c.status === 'not_scorable' && <span className="text-xs text-muted">not enough data to assess</span>}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
