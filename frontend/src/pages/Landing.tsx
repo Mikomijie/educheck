@@ -7,6 +7,7 @@ import { CountUp, CountrySearch, Reveal } from '../components/ui'
 import WorldMap from '../components/WorldMap'
 import AnalyticsSection from '../components/AnalyticsSection'
 import { ApproachSection, PredictionSection } from '../components/StorySections'
+import { PathSection } from '../components/PathSection'
 import { RISK } from '../lib/format'
 
 const PHRASES = [
@@ -155,6 +156,7 @@ export default function Landing() {
         </div>
       </section>
 
+      <PathSection />
       <ApproachSection />
       <AnalyticsSection />
       <PredictionSection />
