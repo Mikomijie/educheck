@@ -1,9 +1,10 @@
-﻿import { Link } from 'react-router-dom'
+﻿import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, X } from 'lucide-react'
 import { CartesianGrid, ReferenceLine, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis } from 'recharts'
 import { api, type InsightFinding, type InsightGap, type InsightPoint } from '../lib/api'
-import { Card, Chip, ErrorBox, Loading, PageHeader, Reveal } from '../components/ui'
+import { Card, Chip, CountrySearch, ErrorBox, Loading, PageHeader, Reveal } from '../components/ui'
 import { fmt } from '../lib/format'
 import { useView } from '../lib/view'
 
@@ -43,6 +44,7 @@ const strength = (r: number) => {
   const a = Math.abs(r)
   return a >= 0.7 ? 'Very strong link' : a >= 0.4 ? 'Moderate link' : 'Weak link'
 }
+const showX = (key: Key, v: number) => (key === 'income' ? `$${Math.round(v).toLocaleString('en-US')}` : `${v.toFixed(1)}%`)
 const signed = (r: number) => `${r > 0 ? '+' : '-'}${Math.abs(r).toFixed(2)}`
 
 function Tip({ active, payload, fmtX }: { active?: boolean; payload?: readonly { payload?: unknown }[]; fmtX: (v: number) => string }) {
@@ -59,10 +61,12 @@ function Tip({ active, payload, fmtX }: { active?: boolean; payload?: readonly {
   )
 }
 
-function FindingCard({ f, index }: { f: InsightFinding; index: number }) {
+function FindingCard({ f, index, sel, selName }: { f: InsightFinding; index: number; sel: string | null; selName: string | null }) {
   const { detailed } = useView()
   const c = COPY[f.key]
   const ax = AXIS[f.key]
+  const mine = sel ? f.points.filter((p) => p.code === sel) : []
+  const latest = mine.length ? mine.reduce((a, b) => (b.year > a.year ? b : a)) : null
   return (
     <Card className="flex h-full flex-col p-6">
       <div className="flex items-start justify-between gap-3">
@@ -93,6 +97,15 @@ function FindingCard({ f, index }: { f: InsightFinding; index: number }) {
             <ZAxis range={[34, 34]} />
             <Tooltip cursor={{ strokeDasharray: '3 3' }} content={(p) => <Tip active={p.active} payload={p.payload} fmtX={(v) => `${f.label}: ${ax.fmt(v)}`} />} />
             <Scatter data={f.points} fill={c.color} fillOpacity={0.5} />
+            {mine.length > 0 && (
+              <Scatter
+                data={mine}
+                shape={(p: unknown) => {
+                  const { cx, cy } = p as { cx: number; cy: number }
+                  return <circle cx={cx} cy={cy} r={7} fill="#0b1b33" stroke="#ffffff" strokeWidth={2} />
+                }}
+              />
+            )}
             <ReferenceLine
               segment={[
                 { x: f.line.x0, y: f.line.y0 },
@@ -105,6 +118,19 @@ function FindingCard({ f, index }: { f: InsightFinding; index: number }) {
           </ScatterChart>
         </ResponsiveContainer>
       </div>
+      {sel && (
+        <p className="mt-2 rounded-lg bg-soft px-3 py-2 text-sm text-ink/80">
+          {latest ? (
+            <>
+              <strong>{selName ?? sel}</strong> ({latest.year}): {showX(f.key, latest.x)}, {latest.y.toFixed(1)} learning years.
+            </>
+          ) : (
+            <>
+              <strong>{selName ?? sel}</strong> has no point on this chart because one of the two numbers is missing.
+            </>
+          )}
+        </p>
+      )}
       <p className="mt-2 text-xs leading-relaxed text-muted">
         Across: {f.label.toLowerCase()}. Up: learning years. Each dot is one country in one year. The dashed line is the overall trend.
         {detailed && ` ${f.n} records from ${f.countries} countries. Correlation r = ${f.r} (Pearson), using every year where both numbers exist.`}
@@ -147,6 +173,9 @@ function GapList({ title, rows, color, max }: { title: string; rows: InsightGap[
 export default function Insights() {
   const { detailed } = useView()
   const q = useQuery({ queryKey: ['insights'], queryFn: api.insights })
+  const names = useQuery({ queryKey: ['countries'], queryFn: api.countries, staleTime: Infinity })
+  const [sel, setSel] = useState<string | null>(null)
+  const selName = sel ? (names.data?.find((c) => c.code === sel)?.country ?? null) : null
   if (q.isLoading) return <Loading label="Looking for patterns" />
   if (q.error || !q.data) return <ErrorBox error={q.error} onRetry={() => q.refetch()} />
   const d = q.data
@@ -159,10 +188,23 @@ export default function Insights() {
         subtitle="Four patterns we found when we lined up the datasets. They show what goes together, not what causes what."
       />
 
+      <Card className="mb-6 flex flex-wrap items-center gap-3 p-4">
+        <span className="text-sm font-semibold">See where a country sits on all four charts:</span>
+        <CountrySearch onPick={setSel} placeholder="Type a country, like Niger" className="w-64" />
+        {sel && (
+          <button
+            onClick={() => setSel(null)}
+            className="inline-flex items-center gap-1.5 rounded-full bg-ink px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-dark"
+          >
+            {selName ?? sel} <X size={14} />
+          </button>
+        )}
+      </Card>
+
       <div className="grid gap-6 lg:grid-cols-2">
         {d.findings.map((f, i) => (
           <Reveal key={f.key} delay={i % 2 === 0 ? 0 : 120}>
-            <FindingCard f={f} index={i} />
+            <FindingCard f={f} index={i} sel={sel} selName={selName} />
           </Reveal>
         ))}
       </div>

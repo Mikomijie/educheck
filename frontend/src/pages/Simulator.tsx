@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { AlertTriangle } from 'lucide-react'
 import { api, type Risk } from '../lib/api'
-import { Card, CountryPicker, ErrorBox, PageHeader, RiskBadge } from '../components/ui'
+import { Card, CountrySearch, ErrorBox, PageHeader, RiskBadge } from '../components/ui'
 import { RISK, durationText, fmt, signedDuration } from '../lib/format'
 import { useView } from '../lib/view'
 
@@ -69,11 +69,16 @@ function Slider({
     <div>
       <div className="flex items-baseline justify-between gap-3">
         <label className="font-semibold">{label}</label>
-        <span className="text-2xl font-extrabold tracking-tight text-brand">{fmtv(value)}</span>
+        <span className="text-2xl font-extrabold tracking-tight text-brand">
+          <span className="mr-2 text-xs font-semibold uppercase tracking-wide text-muted">Your try</span>
+          {fmtv(value)}
+        </span>
       </div>
       <p className="mb-3 text-sm text-muted">{hint}</p>
       <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} />
-      <div className="mt-1 text-xs text-muted">Today: {base}</div>
+      <div className="mt-1 text-sm text-muted">
+        Today: <strong className="text-ink">{base}</strong>
+      </div>
     </div>
   )
 }
@@ -131,7 +136,7 @@ export default function Simulator() {
       <PageHeader
         title="What if?"
         subtitle="Choose a country, move the sliders, and see what could change. Results show what goes together in the data, not a guaranteed outcome."
-        right={<CountryPicker value={code} onChange={pick} className="w-64" />}
+        right={<CountrySearch onPick={pick} placeholder={country.data?.country ?? 'Search a country'} className="w-64" />}
       />
 
       {country.error && <ErrorBox error={country.error} onRetry={() => country.refetch()} />}
