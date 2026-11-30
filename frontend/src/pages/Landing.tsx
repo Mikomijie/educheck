@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, BarChart3, Globe2, ListOrdered, Scale, Sparkles, SlidersHorizontal, Target } from 'lucide-react'
+import { ArrowRight, BarChart3, Globe2, ListOrdered, Sparkles, SlidersHorizontal } from 'lucide-react'
 import { api } from '../lib/api'
 import { CountUp, CountrySearch, Reveal } from '../components/ui'
 import WorldMap from '../components/WorldMap'
+import AnalyticsSection from '../components/AnalyticsSection'
+import { ApproachSection, PredictionSection } from '../components/StorySections'
 import { RISK } from '../lib/format'
 
 const PHRASES = [
@@ -55,8 +57,6 @@ const CARDS = [
   { to: '/map', icon: Globe2, title: 'World map', text: 'Spin the globe and click any country to see where learning is strong or weak.' },
   { to: '/priority', icon: ListOrdered, title: 'Who needs help first', text: 'A ranked list you can adjust to what matters most to you.' },
   { to: '/simulate', icon: SlidersHorizontal, title: 'What-if simulator', text: 'Move a slider and see what could change for a country.' },
-  { to: '/equity', icon: Scale, title: 'Girls and boys', text: 'See where one group is being left behind in school.' },
-  { to: '/target', icon: Target, title: 'Where to target', text: 'Where learning is weakest and reusable materials could go first.' },
   { to: '/ask', icon: Sparkles, title: 'Ask the AI', text: 'Ask a question in plain words. It shows exactly how it got its answer.' },
 ]
 
@@ -155,6 +155,10 @@ export default function Landing() {
         </div>
       </section>
 
+      <ApproachSection />
+      <AnalyticsSection />
+      <PredictionSection />
+
       {/* What do you want to check */}
       <section className="border-y border-line bg-white">
         <div className="mx-auto max-w-7xl px-5 py-16">
@@ -162,7 +166,7 @@ export default function Landing() {
             <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">What do you want to check?</h2>
             <p className="mt-2 max-w-2xl text-muted">Pick a question. Each one opens a page that answers it in plain language.</p>
           </Reveal>
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {CARDS.map((c, i) => (
               <Reveal key={c.to} delay={i * 60}>
                 <Link
@@ -183,31 +187,9 @@ export default function Landing() {
           </div>
           <Reveal className="mt-6">
             <Link to="/dashboard" className="inline-flex items-center gap-2 text-sm font-semibold text-ink hover:text-brand">
-              <BarChart3 size={16} /> Or see the full dashboard <ArrowRight size={14} />
+              <BarChart3 size={16} /> Or see the dashboard, girls and boys, and where to target <ArrowRight size={14} />
             </Link>
           </Reveal>
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section className="mx-auto max-w-7xl px-5 py-16">
-        <Reveal>
-          <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">How it works</h2>
-        </Reveal>
-        <div className="mt-8 grid gap-6 md:grid-cols-3">
-          {[
-            { n: '1', t: 'Real education data', d: 'Out-of-school children, teens finishing middle school, income, teachers and school resources from the World Bank, UNESCO and the IMF.' },
-            { n: '2', t: 'A model that learned the pattern', d: 'It estimates how many years of schooling really count in each country. It was checked on 25 countries it had never seen.' },
-            { n: '3', t: 'Plain answers you can act on', d: 'Who needs help first, what could change, and where girls or boys are behind. Ask the AI anything and see how it got its answer.' },
-          ].map((s, i) => (
-            <Reveal key={s.n} delay={i * 80}>
-              <div className="h-full rounded-2xl border border-line bg-white p-6">
-                <div className="grid h-9 w-9 place-items-center rounded-full bg-ink text-sm font-bold text-white">{s.n}</div>
-                <h3 className="mt-4 text-lg font-bold">{s.t}</h3>
-                <p className="mt-1 text-[15px] leading-relaxed text-muted">{s.d}</p>
-              </div>
-            </Reveal>
-          ))}
         </div>
       </section>
 

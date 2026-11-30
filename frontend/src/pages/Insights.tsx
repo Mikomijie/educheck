@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, X } from 'lucide-react'
@@ -61,7 +61,7 @@ function Tip({ active, payload, fmtX }: { active?: boolean; payload?: readonly {
   )
 }
 
-function FindingCard({ f, index, sel, selName }: { f: InsightFinding; index: number; sel: string | null; selName: string | null }) {
+export function FindingCard({ f, index, sel, selName }: { f: InsightFinding; index: number; sel: string | null; selName: string | null }) {
   const { detailed } = useView()
   const c = COPY[f.key]
   const ax = AXIS[f.key]
@@ -96,10 +96,10 @@ function FindingCard({ f, index, sel, selName }: { f: InsightFinding; index: num
             <YAxis type="number" dataKey="y" domain={[0, 14]} ticks={[0, 2, 4, 6, 8, 10, 12, 14]} tick={{ fill: '#5b6b82', fontSize: 12 }} />
             <ZAxis range={[34, 34]} />
             <Tooltip cursor={{ strokeDasharray: '3 3' }} content={(p) => <Tip active={p.active} payload={p.payload} fmtX={(v) => `${f.label}: ${ax.fmt(v)}`} />} />
-            <Scatter data={f.points} fill={c.color} fillOpacity={0.5} />
+            <Scatter data={f.points} fill={c.color} fillOpacity={0.5} isAnimationActive={false} />
             {mine.length > 0 && (
               <Scatter
-                data={mine}
+                data={mine} isAnimationActive={false}
                 shape={(p: unknown) => {
                   const { cx, cy } = p as { cx: number; cy: number }
                   return <circle cx={cx} cy={cy} r={7} fill="#0b1b33" stroke="#ffffff" strokeWidth={2} />
