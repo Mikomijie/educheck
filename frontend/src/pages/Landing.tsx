@@ -218,7 +218,7 @@ export default function Landing() {
             <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">We tell you when we do not know.</h2>
             <div className="mt-6 grid gap-5 md:grid-cols-3">
               {[
-                { t: 'Missing data is shown, not hidden', d: 'Some countries, like Nigeria, have no published out-of-school rate. We say so and show what is known instead of guessing.' },
+                { t: 'Missing data is shown, not hidden', d: 'Some countries, like Nigeria, have no out-of-school rate in the datasets we were given. We say so and show what is known instead of guessing.' },
                 { t: 'Every number has a year', d: 'Data older than 2010 is tagged "old data" so nobody mistakes it for today.' },
                 { t: 'What-ifs are patterns, not promises', d: 'A simulator result shows what goes together in the data. It is not a guaranteed forecast.' },
               ].map((x) => (

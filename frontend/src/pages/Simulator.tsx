@@ -241,6 +241,7 @@ export default function Simulator() {
                     next level.
                   </p>
                 )}
+                {Math.abs(s.delta) < 0.04 && (Math.abs(s.scenario.inputs.completion - s.baseline.inputs.completion.value) > 1 || Math.abs(s.scenario.inputs.out_of_school - s.baseline.inputs.out_of_school.value) > 1) && (<p className="mt-3 rounded-xl bg-soft p-3 text-sm text-ink/80">The model sees no difference in this range. That does not mean the change would not help in real life. The model learns from past countries, and its answer only moves once a value passes a point it has seen change results. Try a bigger change.</p>)}
                 {s.scenario.risk === 'urgent' && s.delta > 0.5 && (
                   <p className="mt-3 rounded-xl bg-warn-soft p-3 text-sm text-[#8a5a00]">Better, but still in the group that needs urgent help.</p>
                 )}

@@ -364,7 +364,7 @@ class Engine:
             ctx = self.ctx.loc[code] if code in self.ctx.index else None
             base["status"] = "not_scorable"
             base["missing_inputs"] = missing
-            base["reason"] = ("The model needs three inputs. No published value for: " + ", ".join(missing) + "."
+            base["reason"] = ("The model needs three inputs. Our datasets have no value for: " + ", ".join(missing) + "."
                               if missing else "Inputs were never available in the same year.")
             base["known_figures"] = clean({
                 "observed_learning_years": None if obs.empty else {"value": _r(obs["observed_learning_years"].iloc[-1]), "year": int(obs["Year"].iloc[-1])},
@@ -444,7 +444,7 @@ class Engine:
     def equity(self, region: Optional[str] = None, level: str = "secondary", n: int = 8) -> dict:
         if not self.equity_df:
             return {"available": False}
-        rows = [r for r in self.equity_df.values() if level in r["levels"] and (not region or r["region"] == region)]
+        rows = [r for r in self.equity_df.values() if level in r["levels"] and r["levels"][level]["year"] >= STALE_BEFORE and (not region or r["region"] == region)]
         gpis = [(r, r["levels"][level]["gpi"]) for r in rows]
         girls = sorted([x for x in gpis if x[1] < 0.97], key=lambda x: x[1])
         boys = sorted([x for x in gpis if x[1] > 1.03], key=lambda x: -x[1])
@@ -457,12 +457,12 @@ class Engine:
             "girls_behind": len(girls), "at_parity": len(rows) - len(girls) - len(boys), "boys_behind": len(boys),
             "lowest_girls_gpi": pack(girls), "lowest_boys_gpi": pack(boys),
             "note": "Gender parity index = female rate divided by male rate. 0.97 to 1.03 counts as parity. "
-                    "Net enrolment for primary and secondary, gross for tertiary. Latest year per country.",
+                    "Net enrolment for primary and secondary, gross for tertiary. Latest year per country. Countries whose latest figure is from before 2010 are left out.",
         })
 
     # ------------------------------------------------------------------ SDG 12 panel
     def sdg12(self, n: int = 12) -> dict:
-        rows = [r for r in self.priority() if r["risk"] == "urgent"][:n]
+        rows = [r for r in self.priority(include_stale=False) if r["risk"] == "urgent"][:n]
         out = [{"code": r["code"], "country": r["country"], "region": r["region"], "year": r["year"],
                 "internet_pct": r["internet_pct"], "pupils_per_teacher": r["pupils_per_teacher"],
                 "actions": r["actions"], "materials_hint": r["materials_hint"], "priority_score": r["priority_score"]} for r in rows]
@@ -471,7 +471,7 @@ class Engine:
             "countries": out, "internet_known_among_listed": known,
             "internet_coverage_countries": int(self.ctx["internet_pct"].notna().sum()),
             "note": "Where learning is weakest and inputs are scarce, reusable and digital learning materials could go first. "
-                    "This is a targeting aid, not a measure of resource waste: none of these datasets measure waste directly. "
+                    "Countries whose latest data is from before 2010 are left out. This is a targeting aid, not a measure of resource waste: none of these datasets measure waste directly. "
                     "School internet data exists for few countries, so many rows say 'unknown'.",
         })
 
@@ -502,13 +502,13 @@ class Engine:
             b = self.scenario("NER", gdp_multiplier=2)
             c0 = a["baseline"]["inputs"]["completion"]["value"]
             insights.append({
-                "kind": "scenario", "title": "In the poorest countries, keeping teens in school matters most.",
-                "body": f"If Niger's middle-school completion rose from {c0:.0f}% to 60%, the expected result gains about "
-                        f"{a['delta']:.1f} years. Doubling income per person gains about {b['delta']:.1f}.",
+                "kind": "scenario", "title": "Keeping teens in school is strongly linked to learning.",
+                "body": f"Across countries, middle-school completion and learning rise together. In the model, Niger gains about {a['delta']:.1f} years if completion rose from {c0:.0f}% to 60%, "
+                        f"against {b['delta']:.1f} for doubling income. Small rises show no change, because the model only reacts past a certain point. A rough guide, not a forecast.",
             })
         ng = self.country("NGA") if "NGA" in self.codes else None
         if ng and ng["status"] == "not_scorable":
-            insights.append({"kind": "gap", "title": "We cannot assess Nigeria yet: no published " + " or ".join(ng["missing_inputs"]) + ".",
+            insights.append({"kind": "gap", "title": "We cannot assess Nigeria yet: our datasets have no " + " or ".join(ng["missing_inputs"]) + ".",
                              "body": "We show what is known instead of guessing."})
         insights.append({"kind": "caution", "title": f"{stale} countries' latest data is from before {STALE_BEFORE}.",
                          "body": "Every number in the app shows its year. Older rows are tagged 'old data'."})

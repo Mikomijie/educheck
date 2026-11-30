@@ -51,7 +51,7 @@ export default function Method() {
         <Card className="p-6">
           <h2 className="text-xl font-bold">How accurate is it?</h2>
           <p className="mt-2 text-ink/85">
-            {m.model.plain_accuracy}. We tested on {m.model.held_out_countries} countries that were kept hidden while the model learned.
+            {m.model.plain_accuracy}. That is the cross-checked figure ({m.model.cross_validated_mae_years} years). On {m.model.held_out_countries} countries kept hidden from the start it was a little better ({m.model.held_out_mae_years} years), which is the best case, not the typical one.
           </p>
           {detailed && (
             <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">

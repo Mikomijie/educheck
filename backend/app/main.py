@@ -118,9 +118,9 @@ def method():
         "risk_cutoffs": {"urgent_below": e.cut_urgent, "support_below": e.cut_support},
         "scenario_limits": e.limits, "last_observed_year": LAST_YEAR,
         "data_gaps": [
-            "Nigeria cannot be scored: no published out-of-school rate.",
+            "Nigeria cannot be scored: our datasets have no out-of-school rate for it.",
             "Some countries' latest data is old (flagged 'old data' below 2010).",
-            "Only about 73 countries report school internet access; 102 report pupils per qualified teacher.",
+            "Only about 104 countries report school internet access; 144 report pupils per qualified teacher.",
             "Help-type tags are rules of thumb, not model outputs.",
             "Doing-better-than-expected figures are a preview until held-out predictions are available.",
         ],
